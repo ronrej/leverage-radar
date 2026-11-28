@@ -7,6 +7,8 @@ import { api, latestConfigs, LOCAL } from "../lib/api";
 import { fmtDate, fmtDateTime, pct, pp, REGIME_HE, signedPct, STATUS_EN, STATUS_HE, tone, useAsync, usd } from "../lib/util";
 import { Badge, ErrorBox, Loading, Section, Stat } from "../components/ui";
 import { TimeChart, themeColor } from "../components/Chart";
+import { useSync } from "../lib/sync";
+import { targetTqqqWeight } from "@core";
 
 export default function Dashboard() {
   const q = useAsync(async () => {
@@ -46,6 +48,17 @@ export default function Dashboard() {
     { type: "line" as const, title: "RV20", color: themeColor("--info"), lineWidth: 1 as const, priceFormat: "percent" as const, data: view.vol.filter((r) => r.rv20 != null).map((r) => ({ time: r.date, value: r.rv20! })) },
   ] : [], [view]);
 
+  const sync = useSync();
+  const live = useMemo(() => {
+    const qq = sync.quotes.QQQ;
+    if (!LOCAL || !view || !qq || !view.prices.QQQ || !view.active) return null;
+    if (qq.date <= (view.today?.date ?? "")) return { price: qq.price, change: qq.changePct, rv: null as number | null, target: null as number | null, fetchedAt: qq.fetchedAt };
+    const rets = view.vol.slice(-14).map((r) => r.ret).filter((x): x is number => x != null);
+    if (rets.length < 14) return null;
+    const rToday = Math.log(qq.price / view.prices.QQQ.close);
+    const rv = Math.sqrt((252 / 15) * [...rets, rToday].reduce((a, x) => a + x * x, 0));
+    return { price: qq.price, change: qq.changePct, rv, target: targetTqqqWeight(rv, view.active.params), fetchedAt: qq.fetchedAt };
+  }, [sync.quotes, view]);
   if (q.loading) return <Loading />;
   if (q.error) return <ErrorBox error={q.error} />;
   if (!view || !view.today) return <Section title="אין נתונים עדיין">{LOCAL
@@ -66,6 +79,15 @@ export default function Dashboard() {
         </div>
       )}
 
+      {live && (
+        <div className="panel px-4 py-2.5 text-sm flex flex-wrap gap-x-6 gap-y-1 items-center">
+          <span className="text-up">● תוך־יומי</span>
+          <span>QQQ <span className="num">{usd(live.price)}</span> <span className={`num ${tone(live.change)}`}>{signedPct(live.change)}</span></span>
+          {live.rv != null && <span>RV15 משוער <span className="num">{pct(live.rv)}</span></span>}
+          {live.target != null && <span>יעד TQQQ משוער <span className="num">{pct(live.target, 0)}</span></span>}
+          <span className="text-xs text-mute">Early Warning בלבד · ההחלטה הרשמית בסגירה · עיכוב עד 15 דק׳ · {fmtDateTime(live.fetchedAt)}</span>
+        </div>
+      )}
       {/* Market strip */}
       <div className="panel grid grid-cols-2 md:grid-cols-6 divide-x divide-x-reverse divide-line">
         <Stat className="p-3" label="QQQ" value={usd(qqq?.close)} sub={<span className={`num ${tone(qqqChg)}`}>{signedPct(qqqChg)}</span>} />

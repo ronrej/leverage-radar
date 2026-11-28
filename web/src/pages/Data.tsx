@@ -6,6 +6,7 @@ import * as store from "../lib/store";
 import { guessSymbol, parseCsv } from "../lib/csv";
 import { fmtDate, fmtDateTime, useAsync } from "../lib/util";
 import { Badge, Section } from "../components/ui";
+import { runSync, startLive, stopLive, useSync } from "../lib/sync";
 
 const SYMS: Sym[] = ["QQQ", "QLD", "TQQQ", "SPY"];
 interface Pending { name: string; sym: Sym | ""; bars: Bar[]; format: string; hasAdj: boolean; skipped: number; issues: string[]; error?: string }
@@ -61,6 +62,8 @@ export default function Data({ onChange }: { onChange?: () => void }) {
     } catch (e) { setMsg(`שגיאה: ${(e as Error).message}`); } finally { setBusy(false); }
   };
 
+  const sync = useSync();
+  useEffect(() => { cov.reload(); }, [sync.dataVersion]); // eslint-disable-line
   const expected = expectedLatestSession(new Date(), 90);
   const b = cov.data?.bars;
   const ready = pending.filter((p) => p.sym && p.bars.length && !p.error).length;
@@ -68,6 +71,29 @@ export default function Data({ onChange }: { onChange?: () => void }) {
   return (
     <div className="space-y-4">
       {msg && <div className="panel px-4 py-2 text-sm">{msg}</div>}
+      <Section title="עדכון אוטומטי · Alpha Vantage" right={<>
+        <button className="btn btn-primary text-xs" disabled={sync.phase === "syncing" || sync.phase === "checking"} onClick={() => runSync(true)}>{sync.phase === "syncing" || sync.phase === "checking" ? "מסנכרן…" : "עדכן עכשיו"}</button>
+      </>}>
+        <div className="grid md:grid-cols-3 gap-4 text-sm">
+          <div>
+            <div className="label">מצב</div>
+            <div className={`mt-1 ${sync.phase === "error" ? "text-warn" : ""}`}>{sync.message ?? (sync.phase === "idle" ? "ממתין לחיבור…" : "—")}</div>
+            <div className="text-xs text-mute mt-1">סנכרון אחרון: {fmtDateTime(sync.lastSync)}</div>
+            {sync.errorKind === "not_connected" || sync.errorKind === "auth" || sync.errorKind === "denied" ? <div className="text-xs text-mute mt-1">claude.ai → Settings → Connectors</div> : null}
+          </div>
+          <div>
+            <div className="label">ציטוט תוך־יומי</div>
+            <label className="flex items-center gap-2 mt-1">
+              <input type="checkbox" checked={sync.live} onChange={(e) => (e.target.checked ? startLive() : stopLive())} /> עדכון כל 5 דקות בשעות המסחר
+            </label>
+            <div className={`text-xs mt-1 ${sync.quoteStatus === "premium" || sync.quoteStatus === "error" ? "text-warn" : "text-mute"}`}>{sync.quoteMessage ?? "כבוי"}</div>
+          </div>
+          <div className="text-xs text-mute leading-relaxed">
+            בכל פתיחה, אם חסר יום מסחר, נמשכים 100 הימים האחרונים של QQQ / QLD / TQQQ (ו־SPY אם קיים) וממוזגים להיסטוריה. מפתח חינמי: עד ~25 בקשות ביום (4 לכל סנכרון), מחירים לא מותאמים — מיושרים אוטומטית להיסטוריה המותאמת. היסטוריה מלאה ל־Quant Lab: ייבוא CSV חד־פעמי למטה.
+          </div>
+        </div>
+      </Section>
+
       <Section title="נתוני שוק" right={cov.data && (cov.data.persistent ? <Badge tone="up">נשמר באחסון הפרטי שלך</Badge> : <Badge tone="warn">זיכרון בלבד — לא יישמר</Badge>)}>
         <p className="text-sm text-mute leading-relaxed">
           בגרסת ה־Artifact כל החישובים רצים בדפדפן על קובצי מחירים יומיים שאתה מייבא — אין כאן נתונים מומצאים. נדרשים QQQ, QLD ו־TQQQ (SPY להשוואה). עדכון יומי: ייבא שוב קובץ עדכני — השורות ימוזגו לפי תאריך.
@@ -141,7 +167,7 @@ export default function Data({ onChange }: { onChange?: () => void }) {
         <Section title="ייבואים אחרונים">
           <div className="overflow-x-auto"><table className="data"><tbody>
             {cov.data.imports.map((j) => <tr key={j.id}><td className="num text-xs">{fmtDateTime(j.started_at)}</td><td className="text-xs">עד {fmtDate(j.session_date)}</td>
-              <td className="text-xs text-mute">{Object.entries(j.details).map(([k, v]) => `${k}: ${(v as { rows: number }).rows}`).join(" · ")}</td></tr>)}
+              <td className="text-xs text-mute">{Object.entries(j.details).map(([k, v]) => `${k}: ${String((v as { rows: unknown }).rows)}`).join(" · ")}</td></tr>)}
           </tbody></table></div>
         </Section>
       )}
