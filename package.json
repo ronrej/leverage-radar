@@ -1,0 +1,20 @@
+{
+  "name": "leverage-radar",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm -w web run typecheck",
+    "build": "npm -w web run build",
+    "dev": "npm -w web run dev"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

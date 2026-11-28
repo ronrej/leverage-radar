@@ -1,0 +1,10 @@
+project_id = "leverage-radar"
+
+[functions.daily-update]
+verify_jwt = false   # authenticated by CRON_SECRET / service-role inside the function
+
+[functions.backfill]
+verify_jwt = false
+
+[functions.test-notification]
+verify_jwt = true
