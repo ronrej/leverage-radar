@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import {
   effectiveLeverage, evaluate, expectedLatestSession, isRebalanceDay, nextRebalanceDate, nextTradingDay, tradingDaysBetween, volRegime,
 } from "@core";
-import { api, latestConfigs } from "../lib/api";
+import { api, latestConfigs, LOCAL } from "../lib/api";
 import { fmtDate, fmtDateTime, pct, pp, REGIME_HE, signedPct, STATUS_EN, STATUS_HE, tone, useAsync, usd } from "../lib/util";
 import { Badge, ErrorBox, Loading, Section, Stat } from "../components/ui";
 import { TimeChart, themeColor } from "../components/Chart";
@@ -34,7 +34,7 @@ export default function Dashboard() {
     const ev = row && actual != null && active ? evaluate({ rv: row.rv, actual, params: { ...active.params, band }, isRebalanceDay: row.is_rebalance_day }) : null;
     const nextReb = latestDate && active ? (isRebalanceDay(latestDate, active.params.frequency) ? latestDate : nextRebalanceDate(nextTradingDay(latestDate), active.params.frequency)) : null;
     const daysTo = latestDate && nextReb ? tradingDaysBetween(latestDate, nextReb) : null;
-    const lastJob = jobs.find((j) => j.job === "daily-update" && j.status === "success");
+    const lastJob = jobs.find((j) => (j.job === "daily-update" || j.job === "import") && j.status === "success");
     const lastFail = jobs.find((j) => j.job === "daily-update" && (j.status === "failed" || j.status === "stale"));
     const others = configs.filter((c) => c.id !== active?.id).map((c) => ({ c, r: daily[c.id]?.[0] }));
     return { prices, today, yday, week, active, row, stale, expected, band, personal, actual, ev, nextReb, daysTo, lastJob, lastFail, others, vol: [...v].reverse() };
@@ -48,7 +48,9 @@ export default function Dashboard() {
 
   if (q.loading) return <Loading />;
   if (q.error) return <ErrorBox error={q.error} />;
-  if (!view || !view.today) return <Section title="אין נתונים עדיין"><p className="text-sm text-mute">הרץ את פונקציית ה־backfill כדי לטעון היסטוריה (ראה README).</p></Section>;
+  if (!view || !view.today) return <Section title="אין נתונים עדיין">{LOCAL
+    ? <div className="text-sm text-mute space-y-3"><p>ייבא קובצי מחירים יומיים של QQQ, QLD ו־TQQQ כדי להפעיל את המערכת. כל החישובים רצים מקומית על הנתונים שתייבא.</p><Link to="/data" className="btn btn-primary">ייבוא נתונים</Link></div>
+    : <p className="text-sm text-mute">הרץ את פונקציית ה־backfill כדי לטעון היסטוריה (ראה README).</p>}</Section>;
   const { prices, today, yday, week, active, row, stale, ev, actual, personal, nextReb, daysTo, band } = view;
   const qqq = prices.QQQ;
   const qqqChg = qqq?.prevClose ? qqq.close / qqq.prevClose - 1 : null;
@@ -60,7 +62,7 @@ export default function Dashboard() {
     <div className="space-y-4">
       {stale && (
         <div className="panel border-warn/50 px-4 py-2.5 text-sm text-warn">
-          ⚠︎ הנתונים אינם מעודכנים — הסשן האחרון במערכת {fmtDate(today.date)}, צפוי {fmtDate(view.expected)}. לא מופק איתות מסחר חדש עד לעדכון.
+          ⚠︎ הנתונים אינם מעודכנים — הסשן האחרון במערכת {fmtDate(today.date)}, צפוי {fmtDate(view.expected)}. לא מופק איתות מסחר חדש עד לעדכון.{LOCAL && <> <Link to="/data" className="underline">ייבא נתונים עדכניים</Link></>}
         </div>
       )}
 
@@ -71,7 +73,7 @@ export default function Dashboard() {
         <Stat className="p-3" label="RV20" value={pct(today.rv20)} sub={<span className="num">1D {pp(today.rv20! - (yday?.rv20 ?? NaN))} · 1W {pp(today.rv20! - (week?.rv20 ?? NaN))}</span>} />
         <Stat className="p-3" label="מצב תנודתיות" value={<span className={regime === "high" ? "text-down" : regime === "low" ? "text-up" : ""}>{regime ? REGIME_HE[regime].replace("תנודתיות ", "") : "—"}</span>} sub="לפי RV20: <20% / 20–30% / ≥30%" />
         <Stat className="p-3" label="RV5 / RV60" value={`${pct(today.rv5, 0)} / ${pct(today.rv60, 0)}`} sub="קצר מול ארוך" />
-        <Stat className="p-3" label="עדכון אחרון" value={<span className="text-base">{fmtDate(today.date)}</span>} sub={view.lastJob ? `ריצה: ${fmtDateTime(view.lastJob.finished_at)}` : "אין ריצה מוצלחת"} />
+        <Stat className="p-3" label="עדכון אחרון" value={<span className="text-base">{fmtDate(today.date)}</span>} sub={view.lastJob ? `${LOCAL ? "ייבוא" : "ריצה"}: ${fmtDateTime(view.lastJob.finished_at)}` : "אין ריצה מוצלחת"} />
       </div>
 
       {/* Decision panel */}

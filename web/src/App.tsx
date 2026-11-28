@@ -6,12 +6,16 @@ import { useTheme } from "./lib/util";
 import { Loading } from "./components/ui";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
+import { LOCAL } from "./lib/api";
 
 const Volatility = lazy(() => import("./pages/Volatility"));
 const QuantLab = lazy(() => import("./pages/QuantLab"));
 const Portfolio = lazy(() => import("./pages/Portfolio"));
 const Signals = lazy(() => import("./pages/Signals"));
 const Settings = lazy(() => import("./pages/Settings"));
+const Data = lazy(() => import("./pages/Data"));
+
+const ICON = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0b0d10"/><circle cx="256" cy="256" r="150" fill="none" stroke="#2a3038" stroke-width="18"/><circle cx="256" cy="256" r="80" fill="none" stroke="#2a3038" stroke-width="18"/><path d="M256 256 L380 150" stroke="#e8eaed" stroke-width="22" stroke-linecap="round"/><circle cx="256" cy="256" r="20" fill="#e8eaed"/><path d="M110 330 L190 300 L250 340 L330 250 L402 280" fill="none" stroke="#22c55e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
 
 const NAV = [
   { to: "/", label: "Dashboard", he: "ראשי" },
@@ -20,6 +24,7 @@ const NAV = [
   { to: "/portfolio", label: "Portfolio", he: "תיק" },
   { to: "/signals", label: "Signals", he: "איתותים" },
   { to: "/settings", label: "Settings", he: "הגדרות" },
+  ...(LOCAL ? [{ to: "/data", label: "Data", he: "נתונים" }] : []),
 ];
 
 function SetupScreen() {
@@ -37,22 +42,24 @@ export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const { dark, toggle } = useTheme();
   useEffect(() => {
-    if (!isConfigured) return;
+    if (LOCAL || !isConfigured) return;
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, []);
 
-  if (!isConfigured) return <SetupScreen />;
-  if (session === undefined) return <Loading label="" />;
-  if (!session) return <Login />;
+  if (!LOCAL) {
+    if (!isConfigured) return <SetupScreen />;
+    if (session === undefined) return <Loading label="" />;
+    if (!session) return <Login />;
+  }
 
   return (
     <div className="min-h-screen pb-20 md:pb-6">
       <header className="sticky top-0 z-20 bg-bg/90 backdrop-blur border-b border-line">
         <div className="max-w-7xl mx-auto px-4 h-12 flex items-center gap-6">
           <div className="flex items-center gap-2 font-semibold tracking-tight" dir="ltr">
-            <img src="/icon.svg" className="w-5 h-5" alt="" /> Leverage Radar
+            <img src={ICON} className="w-5 h-5" alt="" /> Leverage Radar
           </div>
           <nav className="hidden md:flex items-center gap-1 text-sm" dir="ltr">
             {NAV.map((n) => (
@@ -60,6 +67,7 @@ export default function App() {
             ))}
           </nav>
           <div className="ms-auto flex items-center gap-2">
+            {LOCAL && <span className="hidden sm:inline text-[11px] text-mute border border-line rounded px-1.5 py-0.5">Artifact · מקומי</span>}
             <button onClick={toggle} className="btn px-2 py-1 text-xs" aria-label="theme">{dark ? "☀︎" : "☾"}</button>
           </div>
         </div>
@@ -73,11 +81,12 @@ export default function App() {
             <Route path="/portfolio" element={<Portfolio />} />
             <Route path="/signals" element={<Signals />} />
             <Route path="/settings" element={<Settings />} />
+            {LOCAL && <Route path="/data" element={<Data />} />}
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
         </Suspense>
       </main>
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-panel/95 backdrop-blur border-t border-line grid grid-cols-6" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+      <nav className={`md:hidden fixed bottom-0 inset-x-0 z-20 bg-panel/95 backdrop-blur border-t border-line grid ${LOCAL ? "grid-cols-7" : "grid-cols-6"}`} style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         {NAV.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === "/"} className={({ isActive }) => `py-2.5 text-center text-[11px] ${isActive ? "text-fg font-semibold" : "text-mute"}`}>{n.he}</NavLink>
         ))}

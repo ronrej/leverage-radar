@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { validateParams, type StrategyParams } from "@core";
-import { api, latestConfigs, type NotifPrefs, type Settings as S } from "../lib/api";
+import { api, latestConfigs, LOCAL, type NotifPrefs, type Settings as S } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { pushSupported, subscribePush } from "../lib/push";
 import { fmtDateTime, pct, useAsync } from "../lib/util";
@@ -47,6 +47,15 @@ export default function Settings() {
         </div>
       </Section>
 
+      {LOCAL ? (
+        <Section title="התראות ועדכון אוטומטי">
+          <div className="text-sm text-mute space-y-2 leading-relaxed">
+            <p>גרסת ה־Artifact רצה בדפדפן בלבד: אין לה גישת רשת לספקי נתונים ואין לה תהליך רקע, ולכן אינה מושכת נתונים אוטומטית ואינה שולחת התראות Telegram / מייל / Push.</p>
+            <p>האיתותים, המצב החודשי וה־Early Warning מחושבים בכל פתיחה מהנתונים שייבאת. לעדכון יומי — ייבא CSV עדכני במסך הנתונים.</p>
+            <p>לריצה אוטומטית בענן עם התראות (גם כשהמחשב והטלפון כבויים) — פרוס את גרסת Supabase מקובץ ה־ZIP (README).</p>
+          </div>
+        </Section>
+      ) : (
       <Section title="ערוצי התראה" right={<>
         <button className="btn text-xs" onClick={() => run(() => api.testNotification(), "נשלחה התראת בדיקה")}>בדיקה</button>
         <button className="btn btn-primary text-xs" onClick={() => run(() => api.savePrefs(p), "נשמר")}>שמור</button>
@@ -78,6 +87,8 @@ export default function Settings() {
         </div>
       </Section>
 
+      )}
+
       <Section title="גרסת אסטרטגיה חדשה" right={<button className="btn text-xs" disabled={validateParams(custom.params).length > 0}
         onClick={() => run(() => api.createStrategyVersion(custom.key, custom.name, custom.params).then(q.reload), "נוצרה גרסה חדשה (תתחיל במעקב מהריצה הבאה)")}>צור</button>}>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -92,7 +103,7 @@ export default function Settings() {
         <p className="text-[11px] text-mute mt-2">גרסאות אינן ניתנות לעריכה. אותו מפתח עם פרמטרים חדשים יוצר גרסה עוקבת; איתותים קודמים נשמרים כפי שהם.</p>
       </Section>
 
-      <Section title="סטטוס מערכת" right={<button className="btn text-xs" onClick={() => supabase.auth.signOut()}>התנתק</button>}>
+      <Section title="סטטוס מערכת" right={!LOCAL && <button className="btn text-xs" onClick={() => supabase.auth.signOut()}>התנתק</button>}>
         <div className="overflow-x-auto max-h-72"><table className="data">
           <thead><tr><th>משימה</th><th>סשן</th><th>סטטוס</th><th>ניסיון</th><th>התחלה</th><th>שגיאה</th></tr></thead>
           <tbody>{q.data!.jobs.map((j) => (

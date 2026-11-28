@@ -3,13 +3,16 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { fileURLToPath } from "node:url";
 
+const LOCAL = process.env.VITE_LOCAL === "1";
+
 export default defineConfig({
+  base: LOCAL ? "./" : "/",
   resolve: { alias: { "@core": fileURLToPath(new URL("../supabase/functions/_shared/core/index.ts", import.meta.url)) } },
   worker: { format: "es" },
   build: { rollupOptions: { output: { manualChunks: { charts: ["lightweight-charts"], supabase: ["@supabase/supabase-js"], react: ["react", "react-dom", "react-router-dom"] } } } },
   plugins: [
     react(),
-    VitePWA({
+    !LOCAL && VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["icon.svg", "apple-touch-icon.png"],
       manifest: {

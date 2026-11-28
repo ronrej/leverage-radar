@@ -1,6 +1,10 @@
 // Data access (RLS-protected). Shared market data cached per session.
 import { alignMarketData, type Bar, type MarketData, type StrategyParams, type Sym } from "@core";
 import { supabase } from "./supabase";
+import { loadMarketLocal, localApi } from "./localApi";
+
+/** Artifact build: no backend — data imported into the viewer's private store. */
+export const LOCAL = import.meta.env.VITE_LOCAL === "1";
 
 export interface VolRow { date: string; close: number; ret: number | null; rv5: number | null; rv10: number | null; rv15: number | null; rv20: number | null; rv30: number | null; rv60: number | null; regime: string | null }
 export interface ConfigRow { id: string; key: string; name: string; version: number; params: StrategyParams; is_default: boolean; tracked: boolean; created_at: string }
@@ -29,6 +33,7 @@ async function pageAll<T>(build: (a: number, b: number) => PromiseLike<{ data: T
 
 let marketCache: Promise<{ bars: Record<Sym, Bar[]>; data: MarketData }> | null = null;
 export function loadMarket(force = false) {
+  if (LOCAL) return loadMarketLocal(force);
   if (!marketCache || force) {
     marketCache = (async () => {
       const syms: Sym[] = ["QQQ", "QLD", "TQQQ", "SPY"];
@@ -43,7 +48,7 @@ export function loadMarket(force = false) {
   return marketCache;
 }
 
-export const api = {
+const remoteApi = {
   latestPrices: async () => {
     const out: Partial<Record<Sym, { date: string; close: number; prevClose: number | null; fetched_at: string }>> = {};
     await Promise.all((["QQQ", "QLD", "TQQQ"] as Sym[]).map(async (s) => {
@@ -95,6 +100,8 @@ export const api = {
     unwrap(await supabase.from("strategy_configs").insert({ key, name, version: (existing[0]?.version ?? 0) + 1, params, created_by: user!.id, is_default: false, tracked: true }));
   },
 };
+
+export const api = (LOCAL ? localApi : remoteApi) as typeof remoteApi & Partial<Pick<typeof localApi, "logImport">>;
 
 /** Latest version per strategy key. */
 export const latestConfigs = (c: ConfigRow[]) => { const m = new Map<string, ConfigRow>(); for (const x of c) if (!m.has(x.key)) m.set(x.key, x); return [...m.values()]; };
