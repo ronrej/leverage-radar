@@ -7,6 +7,8 @@ interface DB { collection(p: string): Coll }
 type ClaudeWin = { claude?: { use(n: string): Promise<unknown> } };
 
 const mem = new Map<string, Record<string, unknown>>();
+const STATIC = import.meta.env.VITE_STATIC === "1";
+const LS = "lr_doc_";
 let connP: Promise<{ coll: Coll } | null> | null = null;
 
 function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
@@ -15,6 +17,7 @@ function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
 
 export function connect() {
   if (!connP) connP = (async () => {
+    if (STATIC) return null;
     const c = (window as unknown as ClaudeWin).claude;
     if (!c?.use) return null;
     const [db, user] = await withTimeout(Promise.all([c.use("db") as Promise<DB | null>, c.use("user") as Promise<{ id(): Promise<string | null> } | null>]), 10000, [null, null] as [DB | null, null]);
@@ -26,11 +29,15 @@ export function connect() {
   return connP;
 }
 
-export async function persistent() { return !!(await connect()); }
+export async function persistent() { if (STATIC) { try { localStorage.setItem("lr_probe", "1"); return true; } catch { return false; } } return !!(await connect()); }
 
 let allDocsP: Promise<Map<string, Record<string, unknown>>> | null = null;
 async function allDocs() {
   if (!allDocsP) allDocsP = (async () => {
+    if (STATIC) {
+      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith(LS)) mem.set(k.slice(LS.length), JSON.parse(localStorage.getItem(k)!)); } } catch { /* storage unavailable */ }
+      return mem;
+    }
     const c = await connect();
     if (!c) return mem;
     const snap = await c.coll.limit(1000).get();
@@ -45,6 +52,7 @@ const queues = new Map<string, Promise<void>>();
 async function write(id: string, body: Record<string, unknown> | null) {
   const docs = await allDocs();
   if (body) docs.set(id, body); else docs.delete(id);
+  if (STATIC) { try { if (body) localStorage.setItem(LS + id, JSON.stringify(body)); else localStorage.removeItem(LS + id); } catch { /* quota / private mode */ } return; }
   const c = await connect();
   if (!c) return;
   const prev = queues.get(id) ?? Promise.resolve();
@@ -64,6 +72,17 @@ export async function setJSON(key: string, value: unknown) { await write("kv_" +
 const enc = (b: Bar) => [b.date, b.open, b.high, b.low, b.close, b.adjClose].map((x) => (typeof x === "number" ? +x.toPrecision(10) : x)).join(",");
 export async function loadPrices(): Promise<Record<Sym, Bar[]>> {
   const out = { QQQ: [], QLD: [], TQQQ: [], SPY: [] } as Record<Sym, Bar[]>;
+  if (STATIC) {
+    await Promise.all((Object.keys(out) as Sym[]).map(async (s) => {
+      const res = await fetch(`./data/prices/${s}.csv`, { cache: "no-cache" }).catch(() => null);
+      if (!res?.ok) return;
+      for (const line of (await res.text()).trim().split("\n").slice(1)) {
+        const [date, o, h, l, c, a] = line.split(",");
+        if (date) out[s].push({ date, open: +o, high: +h, low: +l, close: +c, adjClose: +a });
+      }
+    }));
+    return out;
+  }
   for (const [id, d] of await allDocs()) {
     const m = /^px_(QQQ|QLD|TQQQ|SPY)_\d{4}$/.exec(id);
     if (!m || typeof d.csv !== "string") continue;

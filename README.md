@@ -24,7 +24,15 @@ web/                          React + TS + Tailwind + Lightweight Charts, PWA, H
 tests/                        59 tests (vitest) — engine + real migration in embedded Postgres
 ```
 
-## Deployment (~20 minutes)
+## Three ways to run it
+
+| Version | Alerts | Setup |
+|---|---|---|
+| **GitHub only (recommended)** — Actions + Pages | Telegram | ~10 minutes, see [SETUP-GITHUB.md](SETUP-GITHUB.md) |
+| Supabase + Vercel — full | Telegram / email / Push | ~30 minutes, below |
+| Claude Artifact | None (displayed on the page) | Already published |
+
+## Supabase deployment (~20 minutes)
 
 1. **Supabase**: create a project. Then:
    ```bash

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { validateParams, type StrategyParams } from "@core";
-import { api, latestConfigs, LOCAL, type NotifPrefs, type Settings as S } from "../lib/api";
+import { api, latestConfigs, LOCAL, REPO, STATIC, type NotifPrefs, type Settings as S } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { pushSupported, subscribePush } from "../lib/push";
 import { fmtDateTime, pct, useAsync } from "../lib/util";
@@ -47,7 +47,21 @@ export default function Settings() {
         </div>
       </Section>
 
-      {LOCAL ? (
+      {STATIC ? (
+        <Section title="התראות Telegram" right={REPO && <a className="btn text-xs" href={`https://github.com/${REPO}/actions/workflows/daily.yml`} target="_blank" rel="noreferrer">שלח התראת בדיקה ↗</a>}>
+          <div className="text-sm text-mute space-y-2 leading-relaxed">
+            <p>ההתראות נשלחות אוטומטית מ־GitHub Actions לבוט ה־Telegram שלך, אחרי כל יום מסחר — גם כשהמחשב והטלפון כבויים.</p>
+            <ul className="list-disc pr-5 space-y-1">
+              <li>מועד האיזון החודשי (איתות רשמי או HOLD)</li>
+              <li>RV15 חוצה 25% / 30%, שינוי יעד ≥20pp, התפרצות תנודתיות — מסומנים Early Warning</li>
+              <li>נתונים חסרים או לא מעודכנים</li>
+              <li>התיק חורג מהרצועה במועד האיזון — אם הוגדר הסוד <span className="num">HOLDINGS</span> (למשל <span className="num">QLD:300,TQQQ:400</span>)</li>
+            </ul>
+            <p>בדיקה: GitHub → Actions → Daily update → Run workflow → <span className="num">test-telegram</span>. אסטרטגיות להתראה: משתנה <span className="num">ALERT_STRATEGIES</span> (ברירת מחדל <span className="num">rv15_adaptive</span>).</p>
+            <p>התיק האישי וההגדרות באתר נשמרים בדפדפן הזה בלבד.</p>
+          </div>
+        </Section>
+      ) : LOCAL ? (
         <Section title="התראות ועדכון אוטומטי">
           <div className="text-sm text-mute space-y-2 leading-relaxed">
             <p>גרסת ה־Artifact רצה בדפדפן בלבד: אין לה גישת רשת לספקי נתונים ואין לה תהליך רקע, ולכן אינה מושכת נתונים אוטומטית ואינה שולחת התראות Telegram / מייל / Push.</p>

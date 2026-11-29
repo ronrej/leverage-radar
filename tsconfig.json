@@ -4,5 +4,5 @@
     "strict": true, "noEmit": true, "allowImportingTsExtensions": true,
     "lib": ["ES2022", "DOM"], "skipLibCheck": true, "types": ["node"]
   },
-  "include": ["supabase/functions/_shared/core/**/*.ts", "tests/**/*.ts"]
+  "include": ["supabase/functions/_shared/core/**/*.ts", "tests/**/*.ts", "jobs/**/*.ts"]
 }

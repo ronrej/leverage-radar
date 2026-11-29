@@ -60,6 +60,11 @@ async function derived(): Promise<Derived> {
 }
 
 const user = "local";
+const STATIC = import.meta.env.VITE_STATIC === "1";
+async function fetchJson<T>(path: string, fb: T): Promise<T> {
+  try { const r = await fetch(path, { cache: "no-cache" }); return r.ok ? ((await r.json()) as T) : fb; } catch { return fb; }
+}
+interface RepoSignal { event_key: string; created_at: string; signal_date: string; strategy_key: string; strategy_version: number; kind: string; status: string; rv: number; prev_tqqq: number; new_tqqq: number; reason: string; source: string; exec_date: string | null; exec_price_qld: number | null; exec_price_tqqq: number | null; notified: boolean }
 export const localApi = {
   latestPrices: async () => {
     const { bars } = await loadMarketLocal();
@@ -72,8 +77,14 @@ export const localApi = {
   configs: allConfigs,
   recentDaily: async (id: string, n = 10) => ((await derived()).daily.get(id) ?? []).slice(-n).reverse(),
   allDaily: async (id: string) => (await derived()).daily.get(id) ?? [],
-  signals: async (limit = 500) => (await derived()).signals.slice(0, limit),
-  jobs: async (n = 15) => (await store.getJSON<JobRow[]>("imports", [])).slice(0, n),
+  signals: async (limit = 500): Promise<SignalRow[]> => {
+    if (!STATIC) return (await derived()).signals.slice(0, limit);
+    const rows = await fetchJson<RepoSignal[]>("./data/signals.json", []);
+    return rows.map((s) => ({ ...s, id: s.event_key, config_id: `${s.strategy_key}@${s.strategy_version}`,
+      notification_status: { logs: s.notified ? [{ channel: "telegram", status: "sent" }] : [] } }))
+      .sort((a, b) => b.signal_date.localeCompare(a.signal_date)).slice(0, limit);
+  },
+  jobs: async (n = 15): Promise<JobRow[]> => STATIC ? (await fetchJson<JobRow[]>("./data/runs.json", [])).slice(0, n) : (await store.getJSON<JobRow[]>("imports", [])).slice(0, n),
   settings: async () => store.getJSON<Settings>("settings", { user_id: user, active_strategy_key: "rv15_adaptive", conservative_band: 0 }),
   saveSettings: async (s: Partial<Settings>) => { const cur = await localApi.settings(); await store.setJSON("settings", { ...cur, ...s }); },
   holdings: async () => store.getJSON<Holding[]>("holdings", []),

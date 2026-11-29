@@ -5,6 +5,10 @@ import { loadMarketLocal, localApi } from "./localApi";
 
 /** Artifact build: no backend — data imported into the viewer's private store. */
 export const LOCAL = import.meta.env.VITE_LOCAL === "1";
+/** GitHub Pages build: data comes from files the daily GitHub Action commits; personal data in this browser. */
+export const STATIC = import.meta.env.VITE_STATIC === "1";
+export const ARTIFACT = LOCAL && !STATIC;
+export const REPO = (import.meta.env.VITE_REPO as string | undefined) ?? "";
 
 export interface VolRow { date: string; close: number; ret: number | null; rv5: number | null; rv10: number | null; rv15: number | null; rv20: number | null; rv30: number | null; rv60: number | null; regime: string | null }
 export interface ConfigRow { id: string; key: string; name: string; version: number; params: StrategyParams; is_default: boolean; tracked: boolean; created_at: string }

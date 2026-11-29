@@ -1,0 +1,58 @@
+name: Daily update
+
+on:
+  schedule:
+    # UTC. US close = 20:00 UTC (EDT) / 21:00 UTC (EST); the job resolves the right NY session
+    # (DST, holidays, half days) itself and is idempotent, so the later runs are retries.
+    - cron: "20 22 * * 1-5"
+    - cron: "50 23 * * 1-5"
+    - cron: "35 2 * * 2-6"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "What to run"
+        type: choice
+        default: update
+        options: [update, force, test-telegram, find-chat-id]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run pipeline
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+          HOLDINGS: ${{ secrets.HOLDINGS }}
+          ALERT_STRATEGIES: ${{ vars.ALERT_STRATEGIES }}
+          MODE: ${{ inputs.mode || 'update' }}
+        run: |
+          case "$MODE" in
+            force) ARGS=--force ;;
+            test-telegram) ARGS=--test ;;
+            find-chat-id) ARGS=--find-chat-id ;;
+            *) ARGS= ;;
+          esac
+          node --experimental-strip-types jobs/daily.ts $ARGS
+      - name: Commit data
+        if: always() && inputs.mode != 'find-chat-id'
+        run: |
+          git config user.name "leverage-radar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "no changes"; else
+            git commit -m "data: $(date -u +%F) update" && git push
+          fi

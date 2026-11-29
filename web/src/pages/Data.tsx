@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { isTradingDay, tradingDaysBetween, expectedLatestSession, type Bar, type Sym } from "@core";
-import { api, loadMarket } from "../lib/api";
+import { api, ARTIFACT, loadMarket, REPO } from "../lib/api";
 import { invalidate } from "../lib/localApi";
 import * as store from "../lib/store";
 import { guessSymbol, parseCsv } from "../lib/csv";
@@ -71,6 +71,12 @@ export default function Data({ onChange }: { onChange?: () => void }) {
   return (
     <div className="space-y-4">
       {msg && <div className="panel px-4 py-2 text-sm">{msg}</div>}
+      {!ARTIFACT && (
+        <Section title="עדכון אוטומטי · GitHub Actions" right={REPO && <a className="btn text-xs" href={`https://github.com/${REPO}/actions/workflows/daily.yml`} target="_blank" rel="noreferrer">הרצה ידנית ↗</a>}>
+          <p className="text-sm text-mute leading-relaxed">כל יום מסחר, אחרי הסגירה בארה״ב, תהליך בענן של GitHub מושך נתונים (Tiingo / Yahoo / Stooq), מאמת אותם, מחשב תנודתיות, יעדים ואיתותים, שולח התראות Telegram ומעדכן את האתר — גם כשהמחשב והטלפון כבויים. הנתונים כאן לקריאה בלבד.</p>
+        </Section>
+      )}
+      {ARTIFACT && <>
       <Section title="עדכון אוטומטי · Alpha Vantage" right={<>
         <button className="btn btn-primary text-xs" disabled={sync.phase === "syncing" || sync.phase === "checking"} onClick={() => runSync(true)}>{sync.phase === "syncing" || sync.phase === "checking" ? "מסנכרן…" : "עדכן עכשיו"}</button>
       </>}>
@@ -94,12 +100,12 @@ export default function Data({ onChange }: { onChange?: () => void }) {
         </div>
       </Section>
 
-      <Section title="נתוני שוק" right={cov.data && (cov.data.persistent ? <Badge tone="up">נשמר באחסון הפרטי שלך</Badge> : <Badge tone="warn">זיכרון בלבד — לא יישמר</Badge>)}>
-        <p className="text-sm text-mute leading-relaxed">
+      <Section title="נתוני שוק" right={ARTIFACT && cov.data && (cov.data.persistent ? <Badge tone="up">נשמר באחסון הפרטי שלך</Badge> : <Badge tone="warn">זיכרון בלבד — לא יישמר</Badge>)}>
+        {ARTIFACT && <p className="text-sm text-mute leading-relaxed">
           בגרסת ה־Artifact כל החישובים רצים בדפדפן על קובצי מחירים יומיים שאתה מייבא — אין כאן נתונים מומצאים. נדרשים QQQ, QLD ו־TQQQ (SPY להשוואה). עדכון יומי: ייבא שוב קובץ עדכני — השורות ימוזגו לפי תאריך.
-        </p>
+        </p>}
         <div className="overflow-x-auto mt-4"><table className="data">
-          <thead><tr><th>נכס</th><th>שורות</th><th>מ־</th><th>עד</th><th>מצב</th><th>הורדה (Stooq)</th><th></th></tr></thead>
+          <thead><tr><th>נכס</th><th>שורות</th><th>מ־</th><th>עד</th><th>מצב</th>{ARTIFACT && <><th>הורדה (Stooq)</th><th></th></>}</tr></thead>
           <tbody>{SYMS.map((s) => {
             const list = b?.[s] ?? [], last = list[list.length - 1]?.date;
             return (
@@ -107,19 +113,20 @@ export default function Data({ onChange }: { onChange?: () => void }) {
                 <td className="font-medium">{s}</td><td className="num">{list.length.toLocaleString("en-US")}</td>
                 <td className="num">{list[0]?.date ?? "—"}</td><td className="num">{last ?? "—"}</td>
                 <td>{!list.length ? <Badge tone={s === "SPY" ? "mute" : "down"}>{s === "SPY" ? "אופציונלי" : "חסר"}</Badge> : last! < expected ? <Badge tone="warn">לא מעודכן</Badge> : <Badge tone="up">עדכני</Badge>}</td>
-                <td><a className="text-xs underline text-mute" href={`https://stooq.com/q/d/l/?s=${s.toLowerCase()}.us&i=d`} target="_blank" rel="noreferrer">{s.toLowerCase()}_us_d.csv</a></td>
+                {ARTIFACT && <><td><a className="text-xs underline text-mute" href={`https://stooq.com/q/d/l/?s=${s.toLowerCase()}.us&i=d`} target="_blank" rel="noreferrer">{s.toLowerCase()}_us_d.csv</a></td>
                 <td>{list.length > 0 && (confirmClear === s
                   ? <span className="flex gap-1"><button className="btn text-xs text-down" onClick={async () => { await store.clearSymbol(s); invalidate(); setConfirmClear(null); cov.reload(); onChange?.(); }}>מחק</button><button className="btn text-xs" onClick={() => setConfirmClear(null)}>ביטול</button></span>
-                  : <button className="btn text-xs" onClick={() => setConfirmClear(s)}>נקה</button>)}</td>
+                  : <button className="btn text-xs" onClick={() => setConfirmClear(s)}>נקה</button>)}</td></>}
               </tr>);
           })}</tbody>
         </table></div>
-        <p className="text-[11px] text-mute mt-2">
+        {ARTIFACT && <p className="text-[11px] text-mute mt-2">
           פורמטים נתמכים: Yahoo (עם Adj Close), Tiingo, Stooq, Nasdaq.com, ייצוא IBKR או כל CSV עם Date/Open/High/Low/Close. כשיש Adj Close הוא משמש לתשואות ולתנודתיות; אחרת Close — ודא שהמחירים מותאמים לפיצולים. הסשן הצפוי האחרון: <span className="num">{expected}</span>.
-        </p>
+        </p>}
       </Section>
 
-      <Section title="ייבוא קבצים">
+      </>}
+      {ARTIFACT && <Section title="ייבוא קבצים">
         <label onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
           onDrop={(e) => { e.preventDefault(); setDrag(false); onFiles(e.dataTransfer.files); }}
           className={`block border border-dashed rounded-lg p-8 text-center cursor-pointer ${drag ? "border-fg bg-fg/5" : "border-line"}`}>
@@ -161,13 +168,13 @@ export default function Data({ onChange }: { onChange?: () => void }) {
             </div>
           </div>
         )}
-      </Section>
+      </Section>}
 
       {cov.data && cov.data.imports.length > 0 && (
-        <Section title="ייבואים אחרונים">
+        <Section title={ARTIFACT ? "ייבואים אחרונים" : "ריצות אחרונות"}>
           <div className="overflow-x-auto"><table className="data"><tbody>
-            {cov.data.imports.map((j) => <tr key={j.id}><td className="num text-xs">{fmtDateTime(j.started_at)}</td><td className="text-xs">עד {fmtDate(j.session_date)}</td>
-              <td className="text-xs text-mute">{Object.entries(j.details).map(([k, v]) => `${k}: ${String((v as { rows: unknown }).rows)}`).join(" · ")}</td></tr>)}
+            {cov.data.imports.map((j) => <tr key={j.id}><td className="num text-xs">{fmtDateTime(j.started_at)}</td><td className="text-xs">{ARTIFACT ? "עד " : "סשן "}{fmtDate(j.session_date)}</td>{!ARTIFACT && <td><Badge tone={j.status === "success" ? "up" : j.status === "failed" ? "down" : j.status === "stale" ? "warn" : "mute"}>{j.status}</Badge></td>}
+              <td className="text-xs text-mute">{!ARTIFACT ? (j.error ?? "") : Object.entries(j.details).map(([k, v]) => `${k}: ${String((v as { rows: unknown }).rows)}`).join(" · ")}</td></tr>)}
           </tbody></table></div>
         </Section>
       )}

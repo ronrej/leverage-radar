@@ -6,7 +6,7 @@ import { useTheme } from "./lib/util";
 import { Loading } from "./components/ui";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
-import { LOCAL } from "./lib/api";
+import { ARTIFACT, LOCAL, STATIC } from "./lib/api";
 import { bootSync, useSync } from "./lib/sync";
 
 const Volatility = lazy(() => import("./pages/Volatility"));
@@ -43,7 +43,7 @@ export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const { dark, toggle } = useTheme();
   const sync = useSync();
-  useEffect(() => { if (LOCAL) bootSync(); }, []);
+  useEffect(() => { if (ARTIFACT) bootSync(); }, []);
   useEffect(() => {
     if (LOCAL || !isConfigured) return;
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -70,7 +70,8 @@ export default function App() {
             ))}
           </nav>
           <div className="ms-auto flex items-center gap-2">
-            {LOCAL && (
+            {STATIC && <NavLink to="/data" className="text-[11px] border border-line rounded px-1.5 py-0.5 text-mute">GitHub · Telegram</NavLink>}
+            {ARTIFACT && (
               <NavLink to="/data" className={`text-[11px] border rounded px-1.5 py-0.5 ${sync.phase === "error" ? "border-warn/50 text-warn" : "border-line text-mute"}`} title={sync.message ?? ""}>
                 {sync.phase === "checking" || sync.phase === "syncing" ? "Alpha Vantage · מסנכרן…" : sync.phase === "error" ? "Alpha Vantage · שגיאה" : sync.live && sync.quoteStatus === "ok" ? "● חי" : "Alpha Vantage"}
               </NavLink>
