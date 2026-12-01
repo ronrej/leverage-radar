@@ -4120,5 +4120,41 @@
   "exec_price_qld": 83.69999694824219,
   "exec_price_tqqq": 63.25,
   "notified": false
+ },
+ {
+  "event_key": "official:rv15_adaptive:v1:2026-11-30",
+  "created_at": "2026-12-01T10:59:13.489Z",
+  "signal_date": "2026-11-30",
+  "strategy_key": "rv15_adaptive",
+  "strategy_version": 1,
+  "kind": "official",
+  "status": "MONTHLY_REBALANCE",
+  "rv": 0.45801261291654555,
+  "prev_tqqq": 0.8260502811691199,
+  "new_tqqq": 0,
+  "reason": "מועד איזון רשמי. RV15 = 45.8% → יעד TQQQ 0%; בפועל 83%. הסטייה (83%) חורגת מרצועת אי־מסחר 10%. יש להקטין חשיפה ל־TQQQ בפתיחת יום המסחר הבא.",
+  "source": "live",
+  "exec_date": "2026-12-01",
+  "exec_price_qld": null,
+  "exec_price_tqqq": null,
+  "notified": false
+ },
+ {
+  "event_key": "official:rv20_conservative:v1:2026-11-30",
+  "created_at": "2026-12-01T10:59:13.523Z",
+  "signal_date": "2026-11-30",
+  "strategy_key": "rv20_conservative",
+  "strategy_version": 1,
+  "kind": "official",
+  "status": "MONTHLY_REBALANCE",
+  "rv": 0.46957386438194804,
+  "prev_tqqq": 0.3185895775530095,
+  "new_tqqq": 0,
+  "reason": "מועד איזון רשמי. RV20 = 47.0% → יעד TQQQ 0%; בפועל 32%. הסטייה (32%) חורגת מללא רצועת אי־מסחר. יש להקטין חשיפה ל־TQQQ בפתיחת יום המסחר הבא.",
+  "source": "live",
+  "exec_date": "2026-12-01",
+  "exec_price_qld": null,
+  "exec_price_tqqq": null,
+  "notified": false
  }
 ]
