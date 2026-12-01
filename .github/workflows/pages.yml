@@ -20,6 +20,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      pages_enabled: ${{ steps.pages.outputs.enabled }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,11 +43,33 @@ jobs:
           mkdir -p web/dist/data
           cp -r data/. web/dist/data/ 2>/dev/null || true
           cp web/dist/index.html web/dist/404.html
+      - name: Check optional GitHub Pages configuration
+        id: pages
+        uses: actions/github-script@v7
+        with:
+          script: |
+            try {
+              const {data} = await github.request('GET /repos/{owner}/{repo}/pages', context.repo);
+              const enabled = data.build_type === 'workflow';
+              core.setOutput('enabled', String(enabled));
+              if (!enabled) {
+                core.warning('GitHub Pages is not configured for GitHub Actions. Build passed; Pages deployment was skipped.');
+                await core.summary.addHeading('GitHub Pages deployment skipped').addRaw('Build and tests passed. Set Settings > Pages > Source to GitHub Actions to enable this optional deployment.').write();
+              }
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              core.setOutput('enabled', 'false');
+              core.warning('GitHub Pages is not enabled or unavailable to this workflow. Build passed; Pages deployment was skipped.');
+              await core.summary.addHeading('GitHub Pages deployment skipped').addRaw('Build and tests passed. GitHub Pages is not enabled or is unavailable to this workflow. No Pages site was published. The separately hosted site and daily update pipeline are unchanged.').write();
+            }
       - uses: actions/configure-pages@v5
+        if: steps.pages.outputs.enabled == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outputs.enabled == 'true'
         with:
           path: web/dist
   deploy:
+    if: needs.build.outputs.pages_enabled == 'true'
     needs: build
     runs-on: ubuntu-latest
     environment:
