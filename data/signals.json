@@ -4135,8 +4135,8 @@
   "reason": "מועד איזון רשמי. RV15 = 45.8% → יעד TQQQ 0%; בפועל 83%. הסטייה (83%) חורגת מרצועת אי־מסחר 10%. יש להקטין חשיפה ל־TQQQ בפתיחת יום המסחר הבא.",
   "source": "live",
   "exec_date": "2026-12-01",
-  "exec_price_qld": null,
-  "exec_price_tqqq": null,
+  "exec_price_qld": 74.08999633789062,
+  "exec_price_tqqq": 51.20000076293945,
   "notified": false
  },
  {
@@ -4153,8 +4153,8 @@
   "reason": "מועד איזון רשמי. RV20 = 47.0% → יעד TQQQ 0%; בפועל 32%. הסטייה (32%) חורגת מללא רצועת אי־מסחר. יש להקטין חשיפה ל־TQQQ בפתיחת יום המסחר הבא.",
   "source": "live",
   "exec_date": "2026-12-01",
-  "exec_price_qld": null,
-  "exec_price_tqqq": null,
+  "exec_price_qld": 74.08999633789062,
+  "exec_price_tqqq": 51.20000076293945,
   "notified": false
  }
 ]
