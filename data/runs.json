@@ -1,5 +1,74 @@
 [
  {
+  "id": "2026-12-19T02:42:35.545Z",
+  "job": "daily-update",
+  "session_date": "2026-12-18",
+  "status": "success",
+  "attempts": 2,
+  "started_at": "2026-12-19T02:42:35.545Z",
+  "finished_at": "2026-12-19T02:42:38.148Z",
+  "details": {
+   "fetch": {
+    "QQQ": {
+     "source": "yahoo",
+     "bars": 6989,
+     "latest": "2026-12-18"
+    },
+    "QLD": {
+     "source": "yahoo",
+     "bars": 5157,
+     "latest": "2026-12-18"
+    },
+    "TQQQ": {
+     "source": "yahoo",
+     "bars": 4240,
+     "latest": "2026-12-18"
+    },
+    "SPY": {
+     "source": "yahoo",
+     "bars": 7034,
+     "latest": "2026-12-18"
+    }
+   },
+   "validation": {
+    "QQQ": {
+     "ok": true,
+     "latest": "2026-12-18",
+     "issues": []
+    },
+    "QLD": {
+     "ok": true,
+     "latest": "2026-12-18",
+     "issues": []
+    },
+    "TQQQ": {
+     "ok": true,
+     "latest": "2026-12-18",
+     "issues": []
+    }
+   },
+   "newSignals": [],
+   "telegram": {},
+   "today": {
+    "rv15_adaptive": {
+     "rv": 0.3079135369494034,
+     "target": 0,
+     "model": 0,
+     "status": "HOLD",
+     "kind": "none"
+    },
+    "rv20_conservative": {
+     "rv": 0.431537117066968,
+     "target": 0,
+     "model": 0,
+     "status": "HOLD",
+     "kind": "none"
+    }
+   }
+  },
+  "error": null
+ },
+ {
   "id": "2026-12-19T01:26:12.192Z",
   "job": "daily-update",
   "session_date": "2026-12-18",
