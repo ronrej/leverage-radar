@@ -1,5 +1,63 @@
 [
  {
+  "id": "2026-12-19T01:26:12.192Z",
+  "job": "daily-update",
+  "session_date": "2026-12-18",
+  "status": "stale",
+  "attempts": 1,
+  "started_at": "2026-12-19T01:26:12.192Z",
+  "finished_at": "2026-12-19T01:26:14.751Z",
+  "details": {
+   "fetch": {
+    "QQQ": {
+     "source": "yahoo",
+     "bars": 6988,
+     "latest": "2026-12-17"
+    },
+    "QLD": {
+     "source": "yahoo",
+     "bars": 5156,
+     "latest": "2026-12-17"
+    },
+    "TQQQ": {
+     "source": "yahoo",
+     "bars": 4239,
+     "latest": "2026-12-17"
+    },
+    "SPY": {
+     "source": "yahoo",
+     "bars": 7033,
+     "latest": "2026-12-17"
+    }
+   },
+   "validation": {
+    "QQQ": {
+     "ok": false,
+     "latest": "2026-12-17",
+     "issues": [
+      "latest bar 2026-12-17 older than expected session 2026-12-18"
+     ]
+    },
+    "QLD": {
+     "ok": false,
+     "latest": "2026-12-17",
+     "issues": [
+      "latest bar 2026-12-17 older than expected session 2026-12-18"
+     ]
+    },
+    "TQQQ": {
+     "ok": false,
+     "latest": "2026-12-17",
+     "issues": [
+      "latest bar 2026-12-17 older than expected session 2026-12-18"
+     ]
+    }
+   },
+   "telegram": "failed"
+  },
+  "error": "data validation failed"
+ },
+ {
   "id": "2026-12-18T02:46:23.995Z",
   "job": "daily-update",
   "session_date": "2026-12-17",
