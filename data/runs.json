@@ -1,5 +1,80 @@
 [
  {
+  "id": "2026-12-29T04:15:08.925Z",
+  "job": "daily-update",
+  "session_date": "2026-12-28",
+  "status": "success",
+  "attempts": 1,
+  "started_at": "2026-12-29T04:15:08.925Z",
+  "finished_at": "2026-12-29T04:15:11.002Z",
+  "details": {
+   "fetch": {
+    "QQQ": {
+     "source": "yahoo",
+     "bars": 6994,
+     "latest": "2026-12-28"
+    },
+    "QLD": {
+     "source": "yahoo",
+     "bars": 5162,
+     "latest": "2026-12-28"
+    },
+    "TQQQ": {
+     "source": "yahoo",
+     "bars": 4245,
+     "latest": "2026-12-28"
+    },
+    "SPY": {
+     "source": "yahoo",
+     "bars": 7039,
+     "latest": "2026-12-28"
+    }
+   },
+   "validation": {
+    "QQQ": {
+     "ok": true,
+     "latest": "2026-12-28",
+     "issues": []
+    },
+    "QLD": {
+     "ok": true,
+     "latest": "2026-12-28",
+     "issues": []
+    },
+    "TQQQ": {
+     "ok": true,
+     "latest": "2026-12-28",
+     "issues": []
+    }
+   },
+   "newSignals": [
+    "early_warning:rv15_adaptive:v1:2026-12-28",
+    "early_warning:rv20_conservative:v1:2026-12-28"
+   ],
+   "telegram": {
+    "rv15_cross_30:global:2026-12-28": "failed",
+    "target_shift:rv15_adaptive:2026-12-28": "failed"
+   },
+   "today": {
+    "rv15_adaptive": {
+     "rv": 0.2820514331732587,
+     "target": 0.358971337,
+     "model": 0,
+     "status": "INCREASE_LEVERAGE",
+     "kind": "early_warning"
+    },
+    "rv20_conservative": {
+     "rv": 0.27494033691196107,
+     "target": 0.125298315,
+     "model": 0,
+     "status": "INCREASE_LEVERAGE",
+     "kind": "early_warning"
+    }
+   }
+  },
+  "error": null
+ },
+ {
   "id": "2026-12-25T02:39:33.773Z",
   "job": "daily-update",
   "session_date": "2026-12-24",
