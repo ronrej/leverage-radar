@@ -1,5 +1,79 @@
 [
  {
+  "id": "2027-01-01T02:54:50.547Z",
+  "job": "daily-update",
+  "session_date": "2026-12-31",
+  "status": "success",
+  "attempts": 1,
+  "started_at": "2027-01-01T02:54:50.547Z",
+  "finished_at": "2027-01-01T02:54:52.906Z",
+  "details": {
+   "fetch": {
+    "QQQ": {
+     "source": "yahoo",
+     "bars": 6997,
+     "latest": "2026-12-31"
+    },
+    "QLD": {
+     "source": "yahoo",
+     "bars": 5165,
+     "latest": "2026-12-31"
+    },
+    "TQQQ": {
+     "source": "yahoo",
+     "bars": 4248,
+     "latest": "2026-12-31"
+    },
+    "SPY": {
+     "source": "yahoo",
+     "bars": 7042,
+     "latest": "2026-12-31"
+    }
+   },
+   "validation": {
+    "QQQ": {
+     "ok": true,
+     "latest": "2026-12-31",
+     "issues": []
+    },
+    "QLD": {
+     "ok": true,
+     "latest": "2026-12-31",
+     "issues": []
+    },
+    "TQQQ": {
+     "ok": true,
+     "latest": "2026-12-31",
+     "issues": []
+    }
+   },
+   "newSignals": [
+    "official:rv15_adaptive:v1:2026-12-31",
+    "official:rv20_conservative:v1:2026-12-31"
+   ],
+   "telegram": {
+    "rebalance_day:rv15_adaptive:v1:2026-12-31": "failed"
+   },
+   "today": {
+    "rv15_adaptive": {
+     "rv": 0.27739941584885536,
+     "target": 0.452011683,
+     "model": 0,
+     "status": "MONTHLY_REBALANCE",
+     "kind": "official"
+    },
+    "rv20_conservative": {
+     "rv": 0.2688050199310428,
+     "target": 0.1559749,
+     "model": 0,
+     "status": "MONTHLY_REBALANCE",
+     "kind": "official"
+    }
+   }
+  },
+  "error": null
+ },
+ {
   "id": "2026-12-31T02:51:12.096Z",
   "job": "daily-update",
   "session_date": "2026-12-30",
